@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#063b63">
+  <title>نتیجه ثبت‌نام | استخر آزادی</title>
+  <link rel="icon" href="assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/base.css"><link rel="stylesheet" href="assets/css/payment.css">
+  <link rel="stylesheet" href="assets/css/mobile.css">
+  <script src="assets/js/store.js" defer></script>
+  <script defer>
+    window.addEventListener('DOMContentLoaded', () => {
+      const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const params = new URLSearchParams(location.search), id = params.get('id'), status = params.get('status');
+      const db = window.AzadiStore.getDb(), item = db.enrollments.find(x => x.id === id), box = document.getElementById('result');
+      if (!item) { box.innerHTML = '<h1>اطلاعات پیدا نشد</h1><p>برای ثبت‌نام دوباره به صفحه آموزش‌ها بروید.</p>'; return; }
+      const success = status === 'success' && item.paymentStatus === 'paid_test';
+      const schedule = (item.scheduleDays || '') + ' · ' + (item.startTime || '') + ' تا ' + (item.endTime || '');
+      box.innerHTML = '<div class="gateway-icon">' + (success ? '✓' : '!') + '</div><span class="gateway-label">' + (success ? 'ثبت نتیجه آزمایشی' : 'پرداخت آزمایشی ناموفق') + '</span><h1>' + (success ? 'ثبت‌نام آزمایشی انجام شد' : 'پرداخت تکمیل نشد') + '</h1><p class="gateway-intro">' + (success ? 'ثبت‌نام شما در این مرورگر با وضعیت پرداخت آزمایشی موفق ذخیره شد.' : 'برای ادامه، می‌توانید دوباره به صفحه درگاه آزمایشی بروید.') + '</p><div class="order-summary"><dl><dt>نام هنرجو</dt><dd>' + esc(item.student.fullName) + '</dd><dt>آموزش</dt><dd>' + esc(item.courseTitle) + '</dd><dt>مربی</dt><dd>' + esc(item.coachName) + '</dd><dt>زمان کلاس</dt><dd>' + esc(schedule) + '</dd>' + (item.student.preferredStartDate ? '<dt>تاریخ پیشنهادی شروع</dt><dd>' + esc(item.student.preferredStartDate) + '</dd>' : '') + '<dt>مبلغ</dt><dd>' + window.AzadiStore.money(item.price) + '</dd><dt>شماره پیگیری</dt><dd>' + esc(item.paymentReference) + '</dd></dl></div><a class="btn btn-primary" style="margin-top:20px" href="' + (success ? 'index.html' : 'payment-test.html?id=' + encodeURIComponent(id)) + '">' + (success ? 'بازگشت به سایت' : 'تلاش دوباره') + '</a>';
+    });
+  </script>
+</head>
+<body>
+  <header class="site-header"><div class="shell nav"><a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>استخر آزادی</span></a><nav class="nav-links"><a class="nav-link" href="index.html">خانه</a><a class="nav-link" href="classes.html">آموزش‌ها</a></nav></div></header>
+  <main class="shell payment-shell"><section class="gateway-card" id="result"><p>در حال بررسی نتیجه...</p></section></main>
+</body>
+</html>

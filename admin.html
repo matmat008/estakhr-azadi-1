@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#063b63">
+  <title>داشبورد مدیریت | استخر آزادی</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css"><link rel="stylesheet" href="assets/css/admin.css"><link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/mobile.css">
+  <script src="assets/js/store.js" defer></script><script src="assets/js/dashboard.js" defer></script>
+</head>
+<body class="admin-page">
+  <header class="site-header"><div class="shell nav"><a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>استخر آموزشی آزادی</span></a><nav class="nav-links"><a class="nav-link" href="index.html">مشاهده سایت</a><a class="nav-link" href="classes.html">مشاهده آموزش‌ها</a></nav><a class="nav-cta" href="admin-news.html">مدیریت اخبارات</a></div></header>
+  <main class="shell dashboard-shell">
+    <section class="admin-login-card" id="loginPanel">
+      <div class="login-mark"><img src="assets/logo.png" alt="لوگوی استخر آزادی"></div>
+      <span class="dash-kicker">مرکز مدیریت استخر آزادی</span><h1>ورود به داشبورد</h1>
+      <p>از این بخش آموزش‌ها، مربیان و زمان‌بندی کلاس‌ها را مدیریت کنید.</p>
+      <form id="loginForm"><label for="adminPassword">رمز ورود</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="رمز مدیریت"><button class="btn btn-primary" type="submit">ورود به داشبورد</button><div class="dash-alert" id="loginError"></div></form>
+      <small>رمز اولیه: azadi1405 — این ورود در نسخه فعلی فقط سمت مرورگر است و امنیت سروری ندارد.</small>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+      <div class="dashboard-heading"><div><span class="dash-kicker">مرکز کنترل آموزش‌ها</span><h1>داشبورد مدیریت</h1><p>ابتدا مربی را ثبت کنید، سپس زمان‌های کلاس او را تعریف کنید.</p></div><div class="dashboard-actions"><a class="btn btn-soft" href="classes.html" target="_blank" rel="noopener">نمایش آموزش‌ها</a><button class="btn btn-danger" id="logoutButton" type="button">خروج</button></div></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <nav class="dashboard-tabs" aria-label="بخش‌های مدیریت">
+        <button class="dash-tab" data-tab="site-settings" type="button">تصویر صفحه اصلی</button>
+        <button class="dash-tab active" data-tab="courses" type="button">رشته‌های آموزشی</button>
+        <button class="dash-tab" data-tab="coaches" type="button">ثبت و مدیریت مربی</button>
+        <button class="dash-tab" data-tab="schedules" type="button">تایم‌های مربیان</button>
+        <button class="dash-tab" data-tab="enrollments" type="button">ثبت‌نام‌ها</button>
+      </nav>
+      <div class="dashboard-notice"><strong>نسخه آزمایشی:</strong> اطلاعات در مرورگر همین دستگاه ذخیره می‌شود. برای دسترسی هم‌زمان از دستگاه‌های مختلف، ثبت‌نام واقعی و اطلاعات هویتی، پایگاه‌داده امن و احراز هویت سمت سرور لازم است.</div>
+
+      <section class="dash-panel" id="panel-site-settings">
+        <div class="panel-intro"><div><span class="panel-step">ظاهر سایت</span><h2>تصویر اصلی صفحه خانه</h2><p>تصویری انتخاب کنید تا به‌جای تصویر پیش‌فرض در بخش اصلی صفحه خانه نمایش داده شود.</p></div></div>
+        <div class="dash-columns site-settings-columns">
+          <form class="dash-form" id="heroImageForm">
+            <h3>تغییر تصویر اصلی</h3>
+            <div class="dash-field"><label for="heroPhoto">انتخاب تصویر جدید</label><input id="heroPhoto" type="file" accept="image/*"><small class="field-hint">پیشنهاد: تصویر افقی با کیفیت مناسب. فایل به‌صورت خودکار فشرده می‌شود.</small></div>
+            <div class="hero-admin-preview"><img id="heroPhotoPreview" src="assets/images/pool-background.webp" alt="پیش‌نمایش تصویر اصلی"><span id="heroPhotoPlaceholder" hidden>تصویری انتخاب نشده است</span></div>
+            <div class="dash-form-actions"><button class="btn btn-primary" type="submit">ذخیره تصویر صفحه اصلی</button><button class="btn btn-soft" id="resetHeroImage" type="button">بازگشت به تصویر پیش‌فرض</button></div>
+            <div class="dash-alert" id="heroImageMessage"></div>
+          </form>
+          <div class="dash-list-wrap"><h3>نکته درباره انتشار تصویر</h3><p class="settings-explanation">در این نسخه، تصویر در حافظه مرورگر ذخیره می‌شود و روی همان مرورگر قابل مشاهده است. برای اینکه تصویر جدید برای همه بازدیدکنندگان سایت هم نمایش داده شود، باید در مرحله بعد ذخیره‌سازی آنلاین و فضای میزبانی تصویر را به سایت متصل کنیم.</p><p class="settings-explanation">تصویر لوگو در نوار بالای سایت حفظ می‌شود؛ تصویر انتخابی فقط جای تصویر بزرگ بخش اصلی صفحه خانه را می‌گیرد.</p></div>
+        </div>
+      </section>
+
+      <section class="dash-panel active" id="panel-courses">
+        <div class="panel-intro"><div><span class="panel-step">مرحله ۱</span><h2>رشته‌های آموزشی و رده‌های سنی</h2><p>عنوان آموزش، توضیحات و رده‌های سنی را مدیریت کنید. قیمت در زمان‌بندی هر مربی مشخص می‌شود.</p></div></div>
+        <div class="dash-columns">
+          <form class="dash-form" id="courseForm"><input type="hidden" id="courseId"><h3 id="courseFormTitle">افزودن آموزش</h3>
+            <div class="dash-field"><label for="courseTitle">عنوان آموزش *</label><input id="courseTitle" required maxlength="90" placeholder="مثلاً آموزش شنا"></div>
+            <div class="dash-field"><label for="courseDescription">توضیحات آموزش</label><textarea id="courseDescription" rows="4" maxlength="1200" placeholder="سطح دوره، شرایط و توضیحات مورد نیاز..."></textarea></div>
+            <div class="age-editor-head"><strong>رده‌های سنی این آموزش</strong><button class="btn btn-soft btn-small" id="addAgeGroup" type="button">+ افزودن رده سنی</button></div>
+            <div class="age-groups-editor" id="ageGroupsEditor"></div>
+            <label class="inline-check"><input id="courseActive" type="checkbox" checked> نمایش این آموزش در سایت</label>
+            <div class="dash-form-actions"><button class="btn btn-primary" type="submit">ذخیره آموزش</button><button class="btn btn-soft" id="cancelCourseEdit" type="button" hidden>لغو ویرایش</button></div><div class="dash-alert" id="courseMessage"></div>
+          </form>
+          <div class="dash-list-wrap"><div class="list-heading"><h3>آموزش‌های ثبت‌شده</h3><span id="courseCount" class="item-count">۰</span></div><div id="coursesList" class="management-list"></div></div>
+        </div>
+      </section>
+
+      <section class="dash-panel" id="panel-coaches">
+        <div class="panel-intro"><div><span class="panel-step">مرحله ۲</span><h2>ثبت مشخصات مربی</h2><p>ابتدا مشخصات کامل و تصویر مربی را ثبت کنید؛ بعد از ذخیره، از کارت همان مربی زمان‌های کلاسی‌اش را اضافه کنید.</p></div></div>
+        <div class="dash-columns coach-columns">
+          <form class="dash-form" id="coachForm"><input type="hidden" id="coachId"><h3 id="coachFormTitle">افزودن مربی جدید</h3>
+            <div class="dash-field"><label for="coachName">نام و نام خانوادگی مربی *</label><input id="coachName" required maxlength="90" placeholder="نام کامل مربی"></div>
+            <div class="dash-form-grid"><div class="dash-field"><label for="coachGender">گروه فعالیت *</label><select id="coachGender" required><option value="female">بانوان</option><option value="male">آقایان</option><option value="both">بانوان و آقایان</option></select></div><div class="dash-field"><label for="coachPhone">شماره تماس</label><input id="coachPhone" inputmode="tel" maxlength="20" placeholder="شماره تماس مربی"></div></div>
+            <div class="dash-field"><label>رشته‌های قابل آموزش *</label><div id="coachCourses" class="check-grid"></div></div>
+            <div class="dash-field"><label for="coachBio">معرفی، توضیحات و سوابق مربی</label><textarea id="coachBio" rows="4" maxlength="1000" placeholder="سوابق، تخصص‌ها و توضیحات برای هنرجویان..."></textarea></div>
+            <div class="dash-field"><label for="coachPhoto">تصویر مربی</label><input id="coachPhoto" type="file" accept="image/*"><small class="field-hint">تصویر به‌صورت بهینه‌شده ذخیره می‌شود و در کارت مربی با اندازه بزرگ نمایش داده خواهد شد.</small><div class="coach-preview-frame"><img class="photo-preview" id="coachPhotoPreview" alt="پیش‌نمایش تصویر مربی" hidden><span id="coachPhotoPlaceholder">پیش‌نمایش تصویر مربی</span></div></div>
+            <label class="inline-check"><input id="coachActive" type="checkbox" checked> مربی در سایت نمایش داده شود</label>
+            <div class="dash-form-actions"><button class="btn btn-primary" type="submit">ذخیره مشخصات مربی</button><button class="btn btn-soft" id="cancelCoachEdit" type="button" hidden>لغو ویرایش</button></div><div class="dash-alert" id="coachMessage"></div>
+          </form>
+          <div class="dash-list-wrap"><div class="list-heading"><h3>مربی‌های ثبت‌شده</h3><span id="coachCount" class="item-count">۰</span></div><div id="coachesList" class="coach-management-list"></div></div>
+        </div>
+      </section>
+
+      <section class="dash-panel" id="panel-schedules">
+        <div class="panel-intro"><div><span class="panel-step">مرحله ۳</span><h2>تعریف تایم‌های کلاس مربی</h2><p>برای هر مربی، آموزش، گروه، روزها، ساعت، قیمت دوره، تعداد جلسات و ظرفیت را جداگانه ثبت کنید.</p></div></div>
+        <div class="dash-columns">
+          <form class="dash-form" id="scheduleForm"><input type="hidden" id="scheduleId"><h3 id="scheduleFormTitle">افزودن تایم جدید برای مربی</h3>
+            <div class="dash-field"><label for="scheduleCoach">۱. انتخاب مربی *</label><select id="scheduleCoach" required></select></div>
+            <div class="dash-form-grid"><div class="dash-field"><label for="scheduleCourse">۲. رشته آموزشی *</label><select id="scheduleCourse" required></select></div><div class="dash-field"><label for="scheduleGender">۳. گروه کلاس *</label><select id="scheduleGender" required><option value="">ابتدا مربی را انتخاب کنید</option></select></div></div>
+            <div class="dash-field"><label>۴. روزهای برگزاری *</label><div class="check-grid days-grid" id="scheduleDays"><label><input type="checkbox" value="شنبه">شنبه</label><label><input type="checkbox" value="یکشنبه">یکشنبه</label><label><input type="checkbox" value="دوشنبه">دوشنبه</label><label><input type="checkbox" value="سه‌شنبه">سه‌شنبه</label><label><input type="checkbox" value="چهارشنبه">چهارشنبه</label><label><input type="checkbox" value="پنجشنبه">پنجشنبه</label><label><input type="checkbox" value="جمعه">جمعه</label></div></div>
+            <div class="dash-form-grid"><div class="dash-field"><label for="scheduleStart">ساعت شروع *</label><input id="scheduleStart" type="time" required></div><div class="dash-field"><label for="scheduleEnd">ساعت پایان *</label><input id="scheduleEnd" type="time" required></div></div>
+            <div class="schedule-finance-grid"><div class="dash-field"><label for="schedulePrice">قیمت دوره (تومان) *</label><input id="schedulePrice" type="number" min="0" step="1000" required value="0"></div><div class="dash-field"><label for="scheduleSessions">تعداد جلسات *</label><input id="scheduleSessions" type="number" min="1" max="200" required value="8"></div><div class="dash-field"><label for="scheduleCapacity">ظرفیت (نفر؛ صفر یعنی نامحدود)</label><input id="scheduleCapacity" type="number" min="0" max="500" value="10"></div></div>
+            <div class="dash-field"><label for="scheduleDescription">توضیحات این تایم (اختیاری)</label><textarea id="scheduleDescription" rows="3" maxlength="600" placeholder="سطح کلاس، روز شروع، نکات مهم و ..."></textarea></div>
+            <label class="inline-check"><input id="scheduleActive" type="checkbox" checked> این تایم برای ثبت‌نام فعال باشد</label>
+            <div class="dash-form-actions"><button class="btn btn-primary" type="submit">ذخیره تایم مربی</button><button class="btn btn-soft" id="cancelScheduleEdit" type="button" hidden>لغو ویرایش</button></div><div class="dash-alert" id="scheduleMessage"></div>
+          </form>
+          <div class="dash-list-wrap"><div class="list-heading"><h3>تایم‌های ثبت‌شده</h3><span id="scheduleCount" class="item-count">۰</span></div><div id="schedulesList" class="management-list"></div></div>
+        </div>
+      </section>
+
+      <section class="dash-panel" id="panel-enrollments">
+        <div class="panel-intro"><div><span class="panel-step">گزارش</span><h2>ثبت‌نام‌های آزمایشی</h2><p>ثبت‌نام‌هایی که در همین مرورگر انجام شده‌اند.</p></div><button class="btn btn-soft" id="exportEnrollments" type="button">خروجی CSV</button></div>
+        <div class="privacy-warning">این فهرست در فضای محلی مرورگر ذخیره شده است؛ برای استفاده واقعی، اطلاعات هویتی افراد را در نسخه فعلی وارد نکنید.</div>
+        <div class="table-scroll"><table class="enroll-table"><thead><tr><th>هنرجو</th><th>آموزش / گروه</th><th>مربی</th><th>روز و ساعت</th><th>تاریخ شروع درخواستی</th><th>قیمت</th><th>وضعیت پرداخت</th><th>تاریخ</th></tr></thead><tbody id="enrollmentsBody"></tbody></table></div>
+      </section>
+      <div class="dashboard-bottom"><a href="admin-news.html">رفتن به مدیریت اخبارات ←</a><a href="index.html">بازگشت به سایت</a></div>
+    </section>
+  </main>
+</body>
+</html>

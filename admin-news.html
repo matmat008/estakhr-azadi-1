@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#064b78">
+  <title>مدیریت اخبار | داشبورد استخر آزادی</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/mobile.css">
+</head>
+<body class="admin-page">
+  <header class="site-header admin-header"><div class="shell header-inner"><a class="admin-brand" href="index.html"><img src="assets/logo.png" alt="لوگوی استخر آزادی"><span>پنل مدیریت استخر آزادی</span></a><a class="back" href="index.html#akhbarat">مشاهده سایت ←</a></div></header>
+  <main class="shell admin-main">
+    <div class="page-title"><h1>مدیریت اخبارات</h1><p>افزودن و مدیریت خبرها و اطلاعیه‌های صفحه اصلی</p></div>
+
+    <section class="panel login-panel" id="loginPanel">
+      <h2>ورود مدیر</h2>
+      <form id="loginForm">
+        <div class="field"><label for="adminPassword">رمز ورود مدیریت</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز ورود را وارد کنید" required></div>
+        <div class="alert" id="loginError" role="alert"></div>
+        <button class="btn btn-primary" type="submit">ورود به پنل</button>
+      </form>
+      <p class="help" style="margin-top:14px">رمز اولیه: <bdi>azadi1405</bdi></p>
+    </section>
+
+    <section id="adminPanel" class="hidden">
+      <div class="admin-grid">
+        <section class="panel">
+          <h2 id="formTitle">افزودن خبر جدید</h2>
+          <form id="newsForm">
+            <div class="field"><label for="newsTitle">عنوان خبر</label><input id="newsTitle" maxlength="90" placeholder="مثلاً اطلاعیه ثبت‌نام کلاس‌ها" required></div>
+            <div class="field"><label for="newsSummary">متن خبر</label><textarea id="newsSummary" maxlength="1200" placeholder="متن کوتاه خبر را بنویسید..." required></textarea></div>
+            <div class="field"><label for="newsImage">تصویر خبر</label><input id="newsImage" type="file" accept="image/*"><img class="preview" id="imagePreview" alt="پیش‌نمایش تصویر خبر"><p class="help">تصویر انتخابی بهینه‌سازی می‌شود تا فضای کمتری اشغال کند. برای خبر جدید، انتخاب تصویر الزامی است.</p></div>
+            <div class="field"><label for="buttonText">متن دکمه</label><input id="buttonText" maxlength="35" value="اطلاعات بیشتر" placeholder="مثلاً مشاهده جزئیات"></div>
+            <div class="field"><label for="buttonUrl">لینک مقصد دکمه</label><input id="buttonUrl" type="text" placeholder="https://example.com یا /page.html" required></div>
+            <div class="alert" id="formMessage" role="status"></div>
+            <div class="btn-row"><button class="btn btn-primary" id="saveButton" type="submit">انتشار خبر</button><button class="btn btn-soft hidden" id="cancelEdit" type="button">لغو ویرایش</button></div>
+          </form>
+          <div class="notice">توجه: این نسخه خبرها را در حافظه‌ی مرورگر همین دستگاه ذخیره می‌کند. برای اینکه خبرهای ثبت‌شده برای همه بازدیدکنندگان و در همه دستگاه‌ها نمایش داده شوند، باید سایت به پایگاه‌داده و فضای ذخیره‌سازی آنلاین متصل شود.</div>
+        </section>
+
+        <section class="panel">
+          <h2>خبرهای ثبت‌شده <span class="count" id="newsCount"></span></h2>
+          <div class="news-list" id="newsList"><div class="empty-list">هنوز خبری ثبت نشده است.</div></div>
+          <div class="btn-row" style="margin-top:17px"><button class="btn btn-soft" id="logoutButton" type="button">خروج از مدیریت</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'azadiPoolNews_v1';
+      // رمز اولیه را در صورت نیاز از همین مقدار تغییر دهید. این رمز در نسخه صرفاً فرانت‌اند، امنیت سروری ایجاد نمی‌کند.
+      const ADMIN_PASSWORD = 'azadi1405';
+      const $ = id => document.getElementById(id);
+      const loginPanel = $('loginPanel');
+      const adminPanel = $('adminPanel');
+      const form = $('newsForm');
+      const imageInput = $('newsImage');
+      const preview = $('imagePreview');
+      let news = [];
+      let editingId = null;
+      let currentImage = '';
+
+      function readNews() {
+        try { const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(items) ? items : []; }
+        catch (_) { return []; }
+      }
+      function writeNews() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(news)); return true; }
+        catch (_) { showMessage('ذخیره انجام نشد. حجم عکس را کاهش دهید یا چند خبر قدیمی را حذف کنید.', 'error'); return false; }
+      }
+      function showMessage(message, type) {
+        const box = $('formMessage'); box.textContent = message; box.className = 'alert ' + type;
+      }
+      function safeUrl(value) {
+        const url = String(value || '').trim();
+        if (!url || url.startsWith('//') || /^(javascript|data|vbscript):/i.test(url)) return null;
+        if (/^(https?:\/\/|mailto:|tel:)/i.test(url)) return url;
+        if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return null;
+        return url;
+      }
+      function createId() { return 'news-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+      function optimizeImage(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type.startsWith('image/')) return reject(new Error('لطفاً یک فایل تصویری انتخاب کنید.'));
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, 1500 / Math.max(img.naturalWidth, img.naturalHeight));
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const data = canvas.toDataURL('image/jpeg', 0.78);
+              URL.revokeObjectURL(objectUrl);
+              resolve(data);
+            } catch (error) { URL.revokeObjectURL(objectUrl); reject(error); }
+          };
+          img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('خواندن تصویر ناموفق بود.')); };
+          img.src = objectUrl;
+        });
+      }
+      function resetForm() {
+        form.reset(); $('buttonText').value = 'اطلاعات بیشتر';
+        editingId = null; currentImage = ''; preview.src = ''; preview.style.display = 'none';
+        $('formTitle').textContent = 'افزودن خبر جدید'; $('saveButton').textContent = 'انتشار خبر'; $('cancelEdit').classList.add('hidden');
+        $('formMessage').className = 'alert'; $('formMessage').textContent = '';
+      }
+      function startEdit(item) {
+        editingId = item.id; currentImage = item.image || '';
+        $('newsTitle').value = item.title || ''; $('newsSummary').value = item.summary || '';
+        $('buttonText').value = item.buttonText || 'اطلاعات بیشتر'; $('buttonUrl').value = item.buttonUrl || '';
+        if (currentImage) { preview.src = currentImage; preview.style.display = 'block'; }
+        $('formTitle').textContent = 'ویرایش خبر'; $('saveButton').textContent = 'ذخیره تغییرات'; $('cancelEdit').classList.remove('hidden');
+        $('formMessage').className = 'alert'; $('formMessage').textContent = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function renderList() {
+        const list = $('newsList'); list.replaceChildren(); $('newsCount').textContent = '(' + news.length + ')';
+        if (!news.length) { const empty = document.createElement('div'); empty.className = 'empty-list'; empty.textContent = 'هنوز خبری ثبت نشده است.'; list.appendChild(empty); return; }
+        news.forEach(item => {
+          const row = document.createElement('div'); row.className = 'news-item';
+          const img = document.createElement('img'); img.alt = ''; if (item.image) img.src = item.image;
+          const copy = document.createElement('div'); copy.className = 'news-item-copy';
+          const title = document.createElement('strong'); title.textContent = item.title;
+          const date = document.createElement('small'); date.textContent = item.date || 'بدون تاریخ';
+          copy.append(title, date);
+          const actions = document.createElement('div'); actions.className = 'news-item-actions';
+          const edit = document.createElement('button'); edit.className = 'btn btn-soft'; edit.type = 'button'; edit.textContent = 'ویرایش'; edit.addEventListener('click', () => startEdit(item));
+          const del = document.createElement('button'); del.className = 'btn btn-danger'; del.type = 'button'; del.textContent = 'حذف'; del.addEventListener('click', () => {
+            if (!confirm('این خبر حذف شود؟')) return;
+            news = news.filter(entry => entry.id !== item.id);
+            if (writeNews()) { renderList(); if (editingId === item.id) resetForm(); }
+          });
+          actions.append(edit, del); row.append(img, copy, actions); list.appendChild(row);
+        });
+      }
+
+      $('loginForm').addEventListener('submit', event => {
+        event.preventDefault();
+        if ($('adminPassword').value !== ADMIN_PASSWORD) { $('loginError').textContent = 'رمز ورود صحیح نیست.'; $('loginError').className = 'alert error'; return; }
+        $('loginError').textContent = ''; $('loginError').className = 'alert';
+        loginPanel.classList.add('hidden'); adminPanel.classList.remove('hidden');
+        news = readNews(); renderList();
+      });
+      $('logoutButton').addEventListener('click', () => { adminPanel.classList.add('hidden'); loginPanel.classList.remove('hidden'); $('adminPassword').value = ''; resetForm(); });
+      $('cancelEdit').addEventListener('click', resetForm);
+      imageInput.addEventListener('change', async () => {
+        const file = imageInput.files && imageInput.files[0]; if (!file) return;
+        try { currentImage = await optimizeImage(file); preview.src = currentImage; preview.style.display = 'block'; showMessage('تصویر آماده شد.', 'success'); }
+        catch (error) { currentImage = ''; preview.style.display = 'none'; showMessage(error.message || 'خطا در پردازش تصویر.', 'error'); }
+      });
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const title = $('newsTitle').value.trim();
+        const summary = $('newsSummary').value.trim();
+        const buttonText = $('buttonText').value.trim() || 'اطلاعات بیشتر';
+        const rawUrl = $('buttonUrl').value.trim();
+        const buttonUrl = safeUrl(rawUrl);
+        if (!buttonUrl) { showMessage('لینک مقصد معتبر وارد کنید (http، https یا مسیر داخلی سایت).', 'error'); return; }
+        if (!currentImage && imageInput.files && imageInput.files[0]) {
+          try { currentImage = await optimizeImage(imageInput.files[0]); }
+          catch (error) { showMessage(error.message || 'خطا در پردازش تصویر.', 'error'); return; }
+        }
+        if (!currentImage) { showMessage('برای خبر، یک تصویر انتخاب کنید.', 'error'); return; }
+        const existing = news.find(item => item.id === editingId);
+        const entry = {
+          id: editingId || createId(), title, summary, image: currentImage,
+          buttonText, buttonUrl,
+          date: new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date()),
+          createdAt: existing ? existing.createdAt : Date.now()
+        };
+        if (editingId) news = news.map(item => item.id === editingId ? entry : item);
+        else news.unshift(entry);
+        if (writeNews()) { resetForm(); renderList(); showMessage('خبر با موفقیت ذخیره شد.', 'success'); }
+      });
+    })();
+  </script>
+</body>
+</html>

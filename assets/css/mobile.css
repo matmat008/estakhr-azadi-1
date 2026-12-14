@@ -1,0 +1,159 @@
+/* Mobile-first refinements for all Azadi Pool pages. Loaded after page styles. */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, iframe { max-width: 100%; }
+button, .btn, input, select, textarea { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.field-hint { display: block; color: var(--azadi-muted); font-size: 11px; line-height: 1.8; }
+
+@media (max-width: 760px) {
+  .shell { width: calc(100% - 32px); }
+  .site-header .nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 10px;
+    align-items: center;
+    padding-block: 3px;
+  }
+  .site-header .brand { min-width: 0; white-space: normal; }
+  .site-header .brand span { line-height: 1.5; }
+  .site-header .nav-links {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    justify-content: flex-start;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 2px 1px 5px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-header .nav-links::-webkit-scrollbar { display: none; }
+  .site-header .nav-link { flex: 0 0 auto; min-height: 40px; padding: 8px 13px; font-size: 12px; white-space: nowrap; }
+  .site-header .nav-cta { grid-column: 2; grid-row: 1; min-height: 40px; white-space: nowrap; }
+  .btn { min-height: 46px; }
+  .section-heading { margin-bottom: 24px; }
+  .section-heading p { font-size: 13px; }
+  .footer-inner { gap: 11px 18px; }
+
+  /* Homepage */
+  .hero { padding-top: 28px; }
+  .hero-grid { gap: 22px; }
+  .hero-copy h1 { font-size: clamp(29px, 8vw, 39px); line-height: 1.45; }
+  .hero-copy .intro { font-size: 13px; }
+  .hero-register { width: 100%; }
+  .hero-photo-card { width: 100%; max-width: 100%; }
+  .training-section, .coaches-section, .news-section, .details { padding-block: 48px; }
+  .training-grid, .home-coaches-grid { gap: 14px; }
+  .training-card { min-width: 0; }
+  .contact-strip { grid-template-columns: 1fr; gap: 10px; }
+  .contact-item { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Public booking flow */
+  .classes-hero { padding: 34px 0 38px; }
+  .classes-hero h1 { font-size: clamp(27px, 7vw, 36px); }
+  .classes-hero p { font-size: 13px; }
+  .booking-section { padding-top: 18px; padding-bottom: 42px; }
+  .booking-card { border-radius: 19px; }
+  .booking-top { align-items: flex-start; gap: 8px; padding: 17px 15px 12px; }
+  .booking-top h2 { font-size: 19px; }
+  .progress-track { margin-inline: 15px; }
+  .booking-body { min-height: 220px; padding: 18px 15px 22px; }
+  .booking-footer { flex-direction: column-reverse; align-items: stretch; padding: 13px 15px; }
+  .booking-footer .btn { width: 100%; }
+  .booking-help { text-align: center; font-size: 11px; }
+  .choice-grid { grid-template-columns: 1fr; gap: 11px; }
+  .choice-card { min-height: 112px; padding: 15px; gap: 12px; border-radius: 16px; }
+  .choice-icon { flex-basis: 46px; width: 46px; height: 46px; border-radius: 14px; }
+  .choice-card h3 { font-size: 16px; }
+  .choice-card p { font-size: 11px; }
+  .coach-cards { grid-template-columns: 1fr; }
+  .coach-public-card { grid-template-columns: 112px minmax(0, 1fr); min-height: 0; }
+  .coach-public-photo, .coach-public-photo img, .coach-public-photo span { min-height: 172px; }
+  .coach-public-copy { padding: 12px; }
+  .coach-public-copy .select-button { width: 100%; white-space: normal; }
+  .schedule-card { grid-template-columns: 1fr; padding: 15px; gap: 12px; }
+  .schedule-meta { font-size: 11px; }
+  .schedule-side { align-items: stretch; }
+  .schedule-side .select-button { width: 100%; }
+  .price-panel { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .form-grid, .guardian-fields.visible { grid-template-columns: 1fr; gap: 12px; }
+  .form-field.full, .guardian-fields { grid-column: auto; }
+  .form-field input, .form-field select, .form-field textarea { min-height: 48px; font-size: 14px; }
+  .terms-row { font-size: 11px; }
+  .demo-disclaimer { font-size: 11px; }
+
+  /* Coach profile, payment and result pages */
+  .coach-detail-hero { padding-block: 20px; }
+  .coach-profile-card { grid-template-columns: 1fr; }
+  .coach-profile-photo, .coach-profile-photo img, .coach-detail-fallback { min-height: 230px; max-height: 330px; }
+  .coach-schedule-card { grid-template-columns: 1fr; }
+  .coach-schedule-side { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .payment-shell { width: calc(100% - 24px); padding-block: 20px 36px; }
+  .gateway-card { padding: 23px 16px; border-radius: 19px; }
+  .gateway-card h1 { font-size: clamp(22px, 6vw, 28px); }
+  .gateway-actions { grid-template-columns: 1fr; }
+  .gateway-actions .btn { width: 100%; }
+  .order-summary dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
+
+  /* Dashboard and news administration */
+  .dashboard-shell { padding-top: 18px; padding-bottom: 35px; }
+  .dashboard-heading { gap: 12px; }
+  .dashboard-heading h1 { font-size: 25px; }
+  .dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dashboard-actions .btn { flex: 1 1 auto; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stat-card { min-width: 0; padding: 12px; }
+  .dashboard-tabs {
+    display: flex;
+    gap: 7px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 7px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dash-tab { flex: 0 0 auto; min-height: 42px; padding: 9px 12px; white-space: nowrap; }
+  .dashboard-notice { font-size: 11px; }
+  .dash-columns, .coach-columns, .site-settings-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .dash-form, .dash-list-wrap { min-width: 0; padding: 14px; }
+  .dash-form-grid { grid-template-columns: 1fr; gap: 0; }
+  .schedule-finance-grid { grid-template-columns: 1fr; gap: 0; }
+  .days-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .age-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+  .age-row .age-label { grid-column: 1 / -1; }
+  .age-row input { min-width: 0; font-size: 12px; }
+  .coach-management-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; }
+  .coach-management-photo, .coach-management-photo img, .coach-management-photo span { min-height: 120px; }
+  .coach-card-actions .management-actions { justify-content: flex-start; }
+  .management-item { flex-wrap: wrap; align-items: flex-start; }
+  .management-actions { flex-wrap: wrap; }
+  .management-actions button { min-height: 38px; padding: 7px 10px; }
+  .enroll-table { min-width: 900px; }
+  .dashboard-bottom { flex-wrap: wrap; }
+  .admin-main { padding-block: 24px 45px; }
+  .header-inner { flex-wrap: wrap; }
+  .admin-grid { grid-template-columns: 1fr; }
+  .panel { padding: 16px; border-radius: 18px; }
+  .news-item { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: start; }
+  .news-item img { grid-row: span 2; width: 68px; height: 68px; }
+  .news-item-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@media (max-width: 390px) {
+  .shell { width: calc(100% - 24px); }
+  .site-header .brand img { width: 36px; height: 36px; }
+  .site-header .brand span { font-size: 12px; }
+  .site-header .nav-link { padding-inline: 10px; }
+  .step-counter { font-size: 10px; }
+  .coach-public-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .coach-public-photo, .coach-public-photo img, .coach-public-photo span { min-height: 160px; }
+  .coach-management-card { grid-template-columns: 1fr; }
+  .coach-management-photo, .coach-management-photo img, .coach-management-photo span { min-height: 190px; max-height: 240px; }
+  .order-summary dl { grid-template-columns: 1fr; }
+  .hero-photo-card { min-height: 205px; }
+  .footer-inner { justify-content: center; text-align: center; }
+}
